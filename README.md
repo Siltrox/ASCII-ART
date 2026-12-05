@@ -1,64 +1,64 @@
-# Fuga en ASCII art
+# Fuga in ASCII art
 
-La flèche de feu de Sukuna (*Fuga*), rendue entièrement en caractères ASCII dans une fenêtre Python.
-Chaque image contient environ 15 000 caractères colorés, calculés avec numpy et affichés avec pygame.
+Sukuna's fire arrow (*Fuga*), rendered entirely in ASCII characters in a Python window.
+Each frame holds about 15,000 colored characters, computed with numpy and drawn with pygame.
 
-Le projet contient deux programmes :
+The project contains two programs:
 
-| Fichier | Ce qu'il fait |
+| File | What it does |
 |---|---|
-| `ascii_video.py` | Convertit une vidéo en ASCII art et la joue en boucle. Le mouvement est exactement celui de la vidéo. |
-| `sukuna_fuga.py` | Une animation 100 % générée par le code : des mains font naître une flamme puis l'étirent en flèche de feu. C'est aussi le moteur de rendu utilisé par `ascii_video.py`. |
+| `ascii_video.py` | Converts a video to ASCII art and plays it in a loop. The motion is exactly the one from the video. |
+| `sukuna_fuga.py` | A 100% code-generated animation: hands give birth to a flame, then stretch it into a fire arrow. It is also the rendering engine used by `ascii_video.py`. |
 
 ## Installation
 
-Il faut Python 3.10 ou plus récent.
+Requires Python 3.10 or newer.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Lancer
+## Running
 
-### La vidéo en ASCII
+### The video in ASCII
 
-Place ta vidéo à côté du script sous le nom `fuga.mp4`, puis :
+Put your video next to the script, named `fuga.mp4`, then:
 
 ```bash
 python ascii_video.py
 ```
 
-Par défaut, il joue trois passages (en secondes) : 9,0–10,3, 12,0–19,6 et 26,7–29,7.
-Pour une autre vidéo ou d'autres passages :
+By default it plays three passages (in seconds): 9.0–10.3, 12.0–19.6 and 26.7–29.7.
+For another video or other passages:
 
 ```bash
-python ascii_video.py ma_video.mp4                 # toute la vidéo
-python ascii_video.py ma_video.mp4 9-10.3 26.7-29.7  # seulement ces passages
+python ascii_video.py my_video.mp4                   # the whole video
+python ascii_video.py my_video.mp4 9-10.3 26.7-29.7  # only these passages
 ```
 
-La vidéo n'est pas incluse dans le dépôt : ce sont des images de l'animé, elles appartiennent au studio.
+The video is not included in the repository: it is footage from the anime and belongs to the studio.
 
-### L'animation générée par le code
+### The code-generated animation
 
 ```bash
 python sukuna_fuga.py
 ```
 
-### Touches
+### Controls
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| `ESPACE` | pause |
-| `F` | plein écran |
-| `ESC` | quitter |
+| `SPACE` | pause |
+| `F` | fullscreen |
+| `ESC` | quit |
 
-## Comment ça marche
+## How it works
 
-L'écran est une grille de 212 × 72 cases de 6 × 10 pixels. Pour chaque image :
+The screen is a grid of 212 × 72 cells of 6 × 10 pixels. For each frame:
 
-1. **Luminosité → caractère.** Plus une case est claire, plus le caractère est dense, en suivant la rampe ``" .'`^",:;Il!i><~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"``.
-2. **Couleur.** Chaque caractère prend la couleur du pixel, ravivée pour rester visible sur fond noir.
-3. **Contours** (`ascii_video.py`). Le trait de l'animé est détecté avec un filtre de Sobel et dessiné avec des caractères orientés `-  \  |  /`, ce qui garde les doigts et les flammes bien nets.
-4. **Affichage rapide.** Chaque couple (caractère, couleur) est pré-dessiné une fois pour toutes en petite tuile. Une image complète n'est alors qu'un assemblage de tuiles, ce qui permet de tenir 40 à 60 images par seconde en Python.
+1. **Brightness → character.** The brighter a cell, the denser its character, following the ramp ``" .'`^",:;Il!i><~+_-?][}{1)(|\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$"``.
+2. **Color.** Each character takes the color of its pixel, boosted so it stays visible on the black background.
+3. **Outlines** (`ascii_video.py`). The anime's line art is detected with a Sobel filter and drawn with oriented characters `-  \  |  /`, which keeps the fingers and flames sharp.
+4. **Fast drawing.** Every (character, color) pair is pre-drawn once as a small tile. A full frame is then just an assembly of tiles, which keeps 40 to 60 frames per second in Python.
 
-Dans `sukuna_fuga.py`, tout est procédural : le feu vient d'un bruit fractal (fbm), et les mains comme la flèche sont des formes géométriques (paume, phalanges, fer de lance) éclairées par la flamme.
+In `sukuna_fuga.py` everything is procedural: the fire comes from fractal noise (fbm), and both the hands and the arrow are geometric shapes (palm, phalanges, spearhead) lit by the flame.

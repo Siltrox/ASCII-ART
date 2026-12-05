@@ -1,4 +1,4 @@
-# vidéos : images de l'animé, elles ne vont pas sur GitHub
+# videos: anime footage, not pushed to GitHub
 *.mp4
 *.mkv
 *.mov
@@ -8,5 +8,5 @@
 __pycache__/
 *.pyc
 
-# ancienne version (terminal), gardée seulement en local
+# old version (terminal), kept locally only
 sukuna_vs_jogo.py

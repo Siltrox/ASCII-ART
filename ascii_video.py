@@ -1,15 +1,15 @@
 """
-Convertit une vidéo en ASCII art et la joue dans une fenêtre (même moteur que sukuna_fuga.py).
+Converts a video to ASCII art and plays it in a window (same engine as sukuna_fuga.py).
 
-Chaque image de la vidéo est réduite à la grille de caractères :
-  - la luminosité choisit le caractère (dense = clair),
-  - la couleur du pixel colore le caractère,
-  - les contours (le trait de l'animé) deviennent des caractères | / - \\ orientés.
+Each video frame is reduced to the character grid:
+  - brightness picks the character (dense = bright),
+  - the pixel's color tints the character,
+  - outlines (the anime's line art) become oriented | / - \\ characters.
 
-Lancer :  python ascii_video.py                       (fuga.mp4 à côté du script, passages déjà choisis)
-          python ascii_video.py autre_video.mp4        (toute la vidéo)
-          python ascii_video.py video.mp4 9.0-10.3 12-19.6   (passages au choix, en secondes)
-Touches : ESPACE pause | F plein écran | ESC quitter
+Run :  python ascii_video.py                          (fuga.mp4 next to the script, preset passages)
+       python ascii_video.py other_video.mp4          (the whole video)
+       python ascii_video.py video.mp4 9.0-10.3 12-19.6   (chosen passages, in seconds)
+Keys : SPACE pause | F fullscreen | ESC quit
 """
 
 import math
@@ -23,20 +23,20 @@ import sukuna_fuga as engine
 
 COLS, ROWS = engine.COLS, engine.ROWS
 RAMP = engine.RAMP
-EDGE_CHARS = [RAMP.index(c) for c in "-\\|/"]       # orientation du trait : 0°, 45°, 90°, 135°
+EDGE_CHARS = [RAMP.index(c) for c in "-\\|/"]       # stroke orientation: 0°, 45°, 90°, 135°
 
 DEFAULT_VIDEO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuga.mp4")
-# les passages de la scène : les mains qui créent le feu, puis la flèche
+# the passages of the scene: the hands creating the fire, then the arrow
 DEFAULT_PARTS = [(9.0, 10.3), (12.0, 19.6), (26.7, 29.7)]
-# éléments du lecteur vidéo à effacer (fraction de l'image : x0, y0, x1, y1) et jusqu'à quand
-OVERLAYS = [((0.455, 0.0, 0.545, 0.10), 1e9),        # boutons en haut
-            ((0.945, 0.90, 1.0, 1.0), 1e9),          # logo en bas à droite
-            ((0.86, 0.52, 0.97, 0.63), 12.0),        # « +5 > » quand on avance
-            ((0.0, 0.52, 0.12, 0.63), 12.0)]         # « < -5 » quand on recule
+# video player elements to erase (fraction of the frame: x0, y0, x1, y1) and until when
+OVERLAYS = [((0.455, 0.0, 0.545, 0.10), 1e9),        # buttons at the top
+            ((0.945, 0.90, 1.0, 1.0), 1e9),          # logo at the bottom right
+            ((0.86, 0.52, 0.97, 0.63), 12.0),        # "+5 >" when skipping forward
+            ((0.0, 0.52, 0.12, 0.63), 12.0)]         # "< -5" when skipping back
 
 
 def clean(frame, t):
-    """efface les icônes du lecteur en les remplissant avec l'image autour"""
+    """erases the player icons by filling them in from the surrounding image"""
     h, w = frame.shape[:2]
     mask = np.zeros((h, w), np.uint8)
     for (x0, y0, x1, y1), until in OVERLAYS:
@@ -46,45 +46,45 @@ def clean(frame, t):
 
 
 def to_ascii(frame, rows):
-    """une image BGR -> (indices de caractères, couleurs) sur `rows` lignes x COLS colonnes"""
+    """a BGR frame -> (character indices, colors) on `rows` rows x COLS columns"""
     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).astype(np.float32) / 255
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
     small = cv2.resize(rgb, (COLS, rows), interpolation=cv2.INTER_AREA)
     lum = cv2.resize(gray, (COLS, rows), interpolation=cv2.INTER_AREA)
 
-    # contours : gradient sur l'image légèrement floutée, puis réduit à la grille
+    # outlines: gradient of the slightly blurred image, then shrunk to the grid
     g = cv2.GaussianBlur(gray, (0, 0), 1.6)
     gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
     gx = cv2.resize(gx, (COLS, rows), interpolation=cv2.INTER_AREA)
     gy = cv2.resize(gy, (COLS, rows), interpolation=cv2.INTER_AREA)
     mag = np.hypot(gx, gy)
 
-    # caractère selon la luminosité (un peu de contraste en plus)
+    # character from brightness (with a bit of extra contrast)
     b = np.clip((lum - 0.03) / 0.6, 0, 1) ** 0.8
     idx = (b * (len(RAMP) - 1)).astype(np.int32)
 
-    # traits : orientation perpendiculaire au gradient
+    # strokes: orientation perpendicular to the gradient
     edge_ang = (np.degrees(np.arctan2(gy, gx)) + 90) % 180
     bins = (((edge_ang + 22.5) // 45) % 4).astype(np.int32)
     edge = (mag > 0.17) & (lum > 0.06)
     idx = np.where(edge, np.take(EDGE_CHARS, bins), idx)
 
-    # couleur : teinte du pixel, ravivée pour rester visible sur fond noir
+    # color: the pixel's hue, boosted to stay visible on black
     peak = np.maximum(small.max(axis=2, keepdims=True), 0.12)
     col = small / peak * (0.5 + 0.5 * np.sqrt(np.clip(lum / 0.6, 0, 1)))[..., None]
     col = np.clip(col * 255, 0, 255)
-    idx = np.where(lum < 0.03, 0, idx)                 # noir pur -> case vide
+    idx = np.where(lum < 0.03, 0, idx)                 # pure black -> empty cell
     return idx, col
 
 
 def load(path, parts):
     cap = cv2.VideoCapture(path)
     if not cap.isOpened():
-        sys.exit(f"Impossible d'ouvrir la vidéo : {path}")
+        sys.exit(f"Could not open the video: {path}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    # la vidéo garde ses proportions : bandes noires en haut et en bas si besoin
+    # the video keeps its aspect ratio: black bars at the top and bottom if needed
     rows = min(ROWS, round(COLS * engine.CELL_W * h / w / engine.CELL_H))
     top = (ROWS - rows) // 2
     parts = parts or [(0, n / fps)]
@@ -101,7 +101,7 @@ def load(path, parts):
             full_c = np.zeros((ROWS, COLS, 3), np.uint8)
             full_i[top:top + rows], full_c[top:top + rows] = idx, col
             frames.append((full_i, full_c))
-        print(f"  passage {a:.1f}s -> {z:.1f}s chargé ({len(frames)} images au total)")
+        print(f"  passage {a:.1f}s -> {z:.1f}s loaded ({len(frames)} frames in total)")
     return frames, fps
 
 

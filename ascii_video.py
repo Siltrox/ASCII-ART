@@ -1,5 +1,5 @@
 """
-Converts a video to ASCII art and plays it in a window (same engine as sukuna_fuga.py).
+Converts a video to ASCII art and plays it in a window (engine: ascii_engine.py).
 
 Each video frame is reduced to the character grid:
   - brightness picks the character (dense = bright),
@@ -19,7 +19,7 @@ import sys
 import cv2
 import numpy as np
 
-import sukuna_fuga as engine
+import ascii_engine as engine
 
 COLS, ROWS = engine.COLS, engine.ROWS
 RAMP = engine.RAMP

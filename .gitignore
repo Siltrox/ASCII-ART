@@ -8,5 +8,6 @@
 __pycache__/
 *.pyc
 
-# old version (terminal), kept locally only
+# older versions, kept locally only
 sukuna_vs_jogo.py
+sukuna_fuga.py

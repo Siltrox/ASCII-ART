@@ -1,0 +1,12 @@
+# vidéos : images de l'animé, elles ne vont pas sur GitHub
+*.mp4
+*.mkv
+*.mov
+*.webm
+
+# Python
+__pycache__/
+*.pyc
+
+# ancienne version (terminal), gardée seulement en local
+sukuna_vs_jogo.py
